@@ -1,0 +1,135 @@
+/* Main Page */
+.page {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: #f0f7f2;
+  padding: 20px;
+  font-family: Arial, sans-serif;
+}
+
+/* Login Card */
+.card {
+  background: white;
+  width: 100%;
+  max-width: 420px;
+  padding: 40px;
+  border-radius: 16px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+  text-align: center;
+}
+
+/* Brand */
+.brand {
+  font-size: 36px;
+  color: #23834d;
+  margin-bottom: 10px;
+  font-weight: bold;
+}
+
+/* Subtitle */
+.subtitle {
+  font-size: 15px;
+  color: #777;
+  margin-bottom: 30px;
+}
+
+/* Form */
+.card form {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  gap: 12px;
+}
+
+.card label {
+  font-size: 14px;
+  font-weight: 600;
+  color: #333;
+}
+
+.card input {
+  width: 100%;
+  padding: 13px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  font-size: 14px;
+  box-sizing: border-box;
+  outline: none;
+  margin-bottom: 10px;
+}
+
+.card input:focus {
+  border-color: #23834d;
+  box-shadow: 0 0 0 2px rgba(35, 131, 77, 0.1);
+}
+
+/* Login Button */
+.card button {
+  width: 100%;
+  padding: 13px;
+  background: #23834d;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.card button:hover {
+  background: #176638;
+}
+
+.card button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Registration Text */
+.switch-text {
+  margin-top: 25px;
+  font-size: 14px;
+  color: #666;
+}
+
+.switch-text a {
+  color: #23834d;
+  text-decoration: none;
+  font-weight: bold;
+}
+
+.switch-text a:hover {
+  text-decoration: underline;
+}
+
+/* Alerts */
+.alert {
+  padding: 12px;
+  border-radius: 8px;
+  margin-bottom: 15px;
+  font-size: 14px;
+}
+
+.alert-success {
+  background: #e5f7eb;
+  color: #23834d;
+}
+
+.alert-error {
+  background: #ffe8e8;
+  color: #d32f2f;
+}
+
+/* Mobile Responsive */
+@media (max-width: 480px) {
+  .card {
+    padding: 25px;
+  }
+
+  .brand {
+    font-size: 30px;
+  }
+}
