@@ -52,7 +52,7 @@ export default function AdminDashboard() {
       setLoading(true);
       setError('');
 
-      const response = await fetch(`${API_URL}/admin/dashboard/`, {
+     const response = await fetch(`${API_URL}/api/admin/dashboard/`, {
         headers: {
           Authorization: `Bearer ${accessToken}`,
           'Content-Type': 'application/json',

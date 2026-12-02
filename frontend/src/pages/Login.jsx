@@ -33,9 +33,13 @@ export default function Login() {
 
   // If already logged in, redirect to dashboard
   if (user) {
-    return <Navigate to="/dashboard" replace />;
-  }
-
+  return (
+    <Navigate
+      to={user.role === 'admin' ? '/admin' : '/dashboard'}
+      replace
+    />
+  );
+}
   // Handle input changes
   function handleChange(event) {
     const { name, value } = event.target;
@@ -49,45 +53,50 @@ export default function Login() {
   }
 
   // Handle login submission
-  async function handleSubmit(event) {
-    event.preventDefault();
+async function handleSubmit(event) {
+  event.preventDefault();
 
-    setError('');
+  setError('');
 
-    // Validate inputs
-    if (!form.username.trim() || !form.password) {
-      setError('Please enter both username and password.');
-      return;
-    }
-
-    try {
-      setBusy(true);
-
-      // Call login function from AuthContext
-      await login(form.username.trim(), form.password);
-
-      // Redirect after successful login
-      navigate(redirectTo, { replace: true });
-
-    } catch (err) {
-      console.error('Login error:', err);
-
-      if (err.status === 401) {
-        setError('Invalid username or password.');
-      } else if (err.status === 400) {
-        setError('Please check your username and password.');
-      } else {
-        setError(
-          parseError(err).general ||
-          'Something went wrong. Please try again.'
-        );
-      }
-
-    } finally {
-      setBusy(false);
-    }
+  if (!form.username.trim() || !form.password) {
+    setError('Please enter your username and password.');
+    return;
   }
 
+  setBusy(true);
+
+  try {
+    const loggedInUser = await login(
+      form.username.trim(),
+      form.password
+    );
+
+    if (!loggedInUser || !loggedInUser.role) {
+      throw new Error('User information was not returned.');
+    }
+
+    // Redirect according to user role
+    if (loggedInUser.role === 'admin') {
+      navigate('/admin', { replace: true });
+    } else {
+      navigate(redirectTo.startsWith('/admin') ? '/dashboard' : redirectTo, {
+        replace: true
+      });
+    }
+
+  } catch (err) {
+    if (err.status === 401) {
+      setError('Invalid username or password.');
+    } else {
+      setError(
+        parseError(err).general || err.message || 'Login failed.'
+      );
+    }
+
+  } finally {
+    setBusy(false);
+  }
+}
   return (
     <main className="page">
 
@@ -157,13 +166,20 @@ export default function Login() {
 
         </form>
 
-        {/* Registration link */}
-        <p className="switch-text">
-          Don't have an account?{' '}
-          <Link to="/register">
-            Create an account
-          </Link>
-        </p>
+       {/* Forgot Password */}
+<p className="forgot-password">
+  <Link to="/forgot-password">
+    Forgot Password?
+  </Link>
+</p>
+
+{/* Registration link */}
+<p className="switch-text">
+  Don't have an account?{' '}
+  <Link to="/register">
+    Create an account
+  </Link>
+</p>
 
       </section>
 

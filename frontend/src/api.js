@@ -149,3 +149,36 @@ export function parseError(error) {
   }
   return result;
 }
+// Change Password
+export const changePassword = (payload) =>
+  request('/password/change/', {
+    method: 'POST',
+    body: payload,
+    auth: true,
+  });
+// View Profile
+export const getProfile = () =>
+  request('/me/', {
+    auth: true,
+  });
+
+// Update Profile
+export const updateProfile = (payload) =>
+  request('/me/', {
+    method: 'PATCH',
+    body: payload,
+    auth: true,
+  });
+  // Request password reset email
+export const requestPasswordReset = (email) =>
+  request('/password/reset/', {
+    method: 'POST',
+    body: { email },
+  });
+
+// Confirm password reset
+export const confirmPasswordReset = (payload) =>
+  request('/password/reset/confirm/', {
+    method: 'POST',
+    body: payload,
+  });

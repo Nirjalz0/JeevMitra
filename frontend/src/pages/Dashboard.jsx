@@ -1,4 +1,4 @@
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../AuthContext.jsx';
 
 const ROLE_LABELS = {
@@ -8,13 +8,13 @@ const ROLE_LABELS = {
   admin: 'Admin',
 };
 
-// Temporary home page. It proves that login works and shows who is logged in.
 export default function Dashboard() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
 
   const needsApproval =
-    (user.role === 'rescuer' || user.role === 'shelter') && !user.is_verified;
+    (user.role === 'rescuer' || user.role === 'shelter') &&
+    !user.is_verified;
 
   async function handleLogout() {
     await logout();
@@ -24,26 +24,54 @@ export default function Dashboard() {
   return (
     <main className="page">
       <section className="card">
+
         <h1 className="brand">Jeev Mitra</h1>
-        <p className="subtitle">Welcome, {user.username}</p>
+
+        <p className="subtitle">
+          Welcome, {user.username}
+        </p>
 
         <dl className="details">
           <dt>Role</dt>
           <dd>{ROLE_LABELS[user.role] || user.role}</dd>
+
           <dt>Status</dt>
-          <dd>{user.is_verified ? 'Verified' : 'Waiting for verification'}</dd>
+          <dd>
+            {user.is_verified
+              ? 'Verified'
+              : 'Waiting for verification'}
+          </dd>
         </dl>
 
         {needsApproval && (
           <div className="alert alert-warning">
-            Your account is waiting for admin verification. Some features stay locked until
-            you are approved.
+            Your account is waiting for admin verification.
+            Some features stay locked until you are approved.
           </div>
         )}
 
-        <button type="button" onClick={handleLogout}>
+        {/* Profile and Password Options */}
+        <div className="dashboard-actions">
+
+          <Link to="/profile" className="action-button">
+            ✏️ View / Edit Profile
+          </Link>
+
+          <Link to="/change-password" className="action-button">
+            🔐 Change Password
+          </Link>
+
+        </div>
+
+        {/* Logout */}
+        <button
+          type="button"
+          onClick={handleLogout}
+          className="logout-button"
+        >
           Log out
         </button>
+
       </section>
     </main>
   );
