@@ -7,6 +7,7 @@ from rest_framework.generics import get_object_or_404
 from rest_framework.views import APIView
 from .models import User
 from .permissions import IsAdminRole
+from django.db.models import Count, Q
 from django.utils.http import urlsafe_base64_decode, urlsafe_base64_encode
 from django.core.mail import send_mail
 from django.utils.encoding import force_bytes, force_str
@@ -49,8 +50,16 @@ class LogoutView(APIView):
                             status=status.HTTP_400_BAD_REQUEST)
         return Response({'detail': 'Logged out.'})
     
-class MeView(generics.RetrieveAPIView):
-    serializer_class=UserSerializer
+class MeView(generics.RetrieveUpdateAPIView):
+
+    permission_classes = [permissions.IsAuthenticated]
+
+    def get_serializer_class(self):
+        if self.request.method in ['PUT', 'PATCH']:
+            from .serializers import ProfileUpdateSerializer
+            return ProfileUpdateSerializer
+
+        return UserSerializer
 
     def get_object(self):
         return self.request.user
@@ -76,16 +85,29 @@ class VerifyUserView(APIView):
         return Response(UserSerializer(user).data)
     
 class ChangePasswordView(APIView):
-    """Logged in user changes their own password."""
+    """
+    Allow authenticated users to change their own password.
+    """
 
-    def post(self,request):
-        serializer= ChangePasswordSerializer(
-            data=request.data, context={'request':request}
+    permission_classes = [permissions.IsAuthenticated]
+
+    def post(self, request):
+        serializer = ChangePasswordSerializer(
+            data=request.data,
+            context={'request': request}
         )
+
         serializer.is_valid(raise_exception=True)
-        request.user.set_password(serializer.validated_data['new_password'])
+
+        request.user.set_password(
+            serializer.validated_data['new_password']
+        )
+
         request.user.save()
-        return Response ({'detail':'password changed.'})
+
+        return Response({
+            'detail': 'Password changed successfully.'
+        }, status=status.HTTP_200_OK)
 
 class PasswordResetRequestView(APIView):
     """Step 1 of 'forgot password': email a reset link."""
@@ -137,5 +159,70 @@ class PasswordResetConfirmView(APIView):
         user.save()
         return Response({'detail': 'Password has been reset.'})
 
+class AdminDashboardView(APIView):
 
+    permission_classes = [
+        permissions.IsAuthenticated,
+        IsAdminRole
+    ]
+
+    def get(self, request):
+
+        users = User.objects.all()
+
+        stats = {
+            'total_users': users.count(),
+
+            'total_rescuers': users.filter(
+                role=User.Role.RESCUER
+            ).count(),
+
+            'total_shelters': users.filter(
+                role=User.Role.SHELTER
+            ).count(),
+
+            'total_public_users': users.filter(
+                role=User.Role.PUBLIC
+            ).count(),
+
+            'pending_verifications': users.filter(
+                role__in=[
+                    User.Role.RESCUER,
+                    User.Role.SHELTER
+                ],
+                is_verified=False
+            ).count(),
+
+            'active_users': users.filter(
+                is_active=True
+            ).count(),
+
+            'inactive_users': users.filter(
+                is_active=False
+            ).count(),
+        }
+
+        return Response({
+            'stats': stats,
+            'users': UserSerializer(users, many=True).data,
+
+            'pending_rescuers': UserSerializer(
+                users.filter(
+                    role=User.Role.RESCUER,
+                    is_verified=False
+                ),
+                many=True
+            ).data,
+
+            'pending_shelters': UserSerializer(
+                users.filter(
+                    role=User.Role.SHELTER,
+                    is_verified=False
+                ),
+                many=True
+            ).data,
+
+            'recent_reports': [],
+            'adoptions': [],
+        })
 # Create your views here.

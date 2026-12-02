@@ -8,6 +8,7 @@ from .views import (
     PendingUsersView,
     RegisterView,
     VerifyUserView,
+    AdminDashboardView,
 )
 from rest_framework_simplejwt.views import TokenRefreshView
 from django.urls import path
@@ -24,5 +25,10 @@ urlpatterns = [
      path('users/pending/', PendingUsersView.as_view(), name='pending-users'),
     path('users/<int:pk>/verify/', VerifyUserView.as_view(), name='verify-user'),
     path('me/', MeView.as_view(), name='me'),
+    path(
+    'admin/dashboard/',
+    AdminDashboardView.as_view(),
+    name='admin-dashboard'
+),
 ]
 

@@ -84,5 +84,21 @@ class PasswordResetConfirmSerializer(serializers.Serializer):
     token=serializers.CharField()
     new_password=serializers.CharField(write_only=True,min_length=8)
     
-    
+class ProfileUpdateSerializer(serializers.ModelSerializer):
+
+    class Meta:
+        model = User
+        fields = ['username', 'email', 'phone']
+
+    def validate_email(self, value):
+        user = self.instance
+
+        if User.objects.filter(email__iexact=value).exclude(
+            pk=user.pk
+        ).exists():
+            raise serializers.ValidationError(
+                'This email is already registered.'
+            )
+
+        return value  
     
