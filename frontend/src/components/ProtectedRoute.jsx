@@ -7,7 +7,7 @@ export default function ProtectedRoute({ children, roles }) {
 
   // Wait until authentication is checked
   if (loading) {
-    return <div>Checking authentication...</div>;
+    return <p className="center-text">Loading...</p>;
   }
 
   // Redirect unauthenticated users
@@ -15,20 +15,15 @@ export default function ProtectedRoute({ children, roles }) {
     return (
       <Navigate
         to="/login"
-        state={{ from: location }}
         replace
+        state={{ from: location }}
       />
     );
   }
 
   // Check user role
   if (roles && !roles.includes(user.role)) {
-    return (
-      <Navigate
-        to={user.role === 'admin' ? '/admin' : '/dashboard'}
-        replace
-      />
-    );
+    return <Navigate to="/dashboard" replace />;
   }
 
   return children;

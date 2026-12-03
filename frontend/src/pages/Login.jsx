@@ -84,16 +84,24 @@ async function handleSubmit(event) {
       });
     }
 
-  } catch (err) {
-    if (err.status === 401) {
-      setError('Invalid username or password.');
-    } else {
-      setError(
-        parseError(err).general || err.message || 'Login failed.'
-      );
-    }
+  } 
+  catch (err) {
 
-  } finally {
+  if (err.status === 401) {
+
+    setError('Invalid username or password.');
+
+  } else {
+
+    setError(
+      parseError(err).general ||
+      'Login failed. Please try again.'
+    );
+
+  }
+
+}
+   finally {
     setBusy(false);
   }
 }
@@ -185,4 +193,5 @@ async function handleSubmit(event) {
 
     </main>
   );
+  
 }

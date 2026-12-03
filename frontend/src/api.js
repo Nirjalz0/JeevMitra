@@ -1,4 +1,3 @@
-// All communication with the Django backend lives in this file.
 
 const API_URL =
   (import.meta.env && import.meta.env.VITE_API_URL) || 'http://127.0.0.1:8000';
@@ -82,18 +81,54 @@ async function refreshAccessToken() {
   return true;
 }
 
+
 async function request(path, options = {}) {
+
   let { response, data } = await send(path, options);
 
-  // The access token lasts 30 minutes. If it has expired, get a new one and retry once.
-  if (response.status === 401 && options.auth && (await refreshAccessToken())) {
-    ({ response, data } = await send(path, options));
+  // If access token expires, try refreshing it.
+  if (
+    response.status === 401 &&
+    options.auth &&
+    tokens.refresh
+  ) {
+
+    const refreshed = await refreshAccessToken();
+
+    if (refreshed) {
+
+      // Retry the original request once.
+      ({ response, data } = await send(path, options));
+
+    } else {
+
+      // Both tokens are invalid or expired.
+      tokens.clear();
+
+      window.dispatchEvent(
+        new Event('auth-expired')
+      );
+
+      throw new ApiError(401, {
+        detail: 'Your session has expired. Please log in again.',
+      });
+
+    }
   }
 
-  if (!response.ok) throw new ApiError(response.status, data);
+  if (!response.ok) {
+
+    throw new ApiError(
+      response.status,
+      data || {
+        detail: 'An unexpected server error occurred.',
+      }
+    );
+
+  }
+
   return data;
 }
-
 // ---------- API calls ----------
 
 export const registerUser = (payload) =>
@@ -182,3 +217,39 @@ export const confirmPasswordReset = (payload) =>
     method: 'POST',
     body: payload,
   });
+
+ // Admin Dashboard
+
+// Admin Dashboard
+// Admin Dashboard
+export const getAdminDashboard = () =>
+  request('/api/admin/dashboard/', {
+    auth: true,
+  });
+
+
+// View individual user
+
+export const getAdminUser = (id) =>
+  request(`/admin-api/users/${id}/`, {
+    auth: true,
+  });
+
+
+// Update user
+
+export const updateAdminUser = (id, payload) =>
+  request(`/admin-api/users/${id}/`, {
+    method: 'PATCH',
+    body: payload,
+    auth: true,
+  });
+
+
+// Activate / Deactivate user
+
+export const toggleAdminUserStatus = (id) =>
+  request(`/admin-api/users/${id}/toggle-status/`, {
+    method: 'POST',
+    auth: true,
+  }); 
