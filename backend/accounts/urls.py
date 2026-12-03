@@ -9,6 +9,8 @@ from .views import (
     RegisterView,
     VerifyUserView,
     AdminDashboardView,
+    AdminUserDetailView,
+    ToggleUserStatusView,
 )
 from rest_framework_simplejwt.views import TokenRefreshView
 from django.urls import path
@@ -29,6 +31,17 @@ urlpatterns = [
     'admin/dashboard/',
     AdminDashboardView.as_view(),
     name='admin-dashboard'
+),
+path(
+    'admin-api/users/<int:pk>/',
+    AdminUserDetailView.as_view(),
+    name='admin-user-detail'
+),
+
+path(
+    'admin-api/users/<int:pk>/toggle-status/',
+    ToggleUserStatusView.as_view(),
+    name='toggle-user-status'
 ),
 ]
 

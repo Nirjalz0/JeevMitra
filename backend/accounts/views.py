@@ -7,7 +7,8 @@ from rest_framework.generics import get_object_or_404
 from rest_framework.views import APIView
 from .models import User
 from .permissions import IsAdminRole
-from django.db.models import Count, Q
+from django.db.models import Count
+from .serializers import AdminUserSerializer
 from django.utils.http import urlsafe_base64_decode, urlsafe_base64_encode
 from django.core.mail import send_mail
 from django.utils.encoding import force_bytes, force_str
@@ -66,7 +67,9 @@ class MeView(generics.RetrieveUpdateAPIView):
 
 class PendingUsersView(generics.ListAPIView):
     serializer_class=UserSerializer
-    permission_classes=[IsAdminRole]
+    permission_classes=[
+        permissions.IsAuthenticated,
+        IsAdminRole]
 
     def get_queryset(self):
         return User.objects.filter(
@@ -75,7 +78,9 @@ class PendingUsersView(generics.ListAPIView):
 
         )
 class VerifyUserView(APIView):
-    permission_classes=[IsAdminRole]
+    permission_classes=[
+        permissions.IsAuthenticated,
+        IsAdminRole]
 
     def post(self,request,pk):
         user =get_object_or_404(
@@ -224,5 +229,137 @@ class AdminDashboardView(APIView):
 
             'recent_reports': [],
             'adoptions': [],
+        })
+class AdminDashboardView(APIView):
+
+    permission_classes = [
+        permissions.IsAuthenticated,
+        IsAdminRole
+    ]
+
+    def get(self, request):
+
+        users = User.objects.all()
+
+        stats = {
+
+            'total_users': users.count(),
+
+            'total_public_users': users.filter(
+                role=User.Role.PUBLIC
+            ).count(),
+
+            'total_rescuers': users.filter(
+                role=User.Role.RESCUER
+            ).count(),
+
+            'total_shelters': users.filter(
+                role=User.Role.SHELTER
+            ).count(),
+
+            'pending_verifications': users.filter(
+                role__in=[
+                    User.Role.RESCUER,
+                    User.Role.SHELTER
+                ],
+                is_verified=False
+            ).count(),
+
+            'active_users': users.filter(
+                is_active=True
+            ).count(),
+
+            'inactive_users': users.filter(
+                is_active=False
+            ).count(),
+        }
+
+        return Response({
+
+            'stats': stats,
+
+            'users': AdminUserSerializer(
+                users.order_by('-date_joined'),
+                many=True
+            ).data,
+
+        })
+class AdminUserDetailView(APIView):
+
+    permission_classes = [
+        permissions.IsAuthenticated,
+        IsAdminRole
+    ]
+
+    def get(self, request, pk):
+
+        user = get_object_or_404(User, pk=pk)
+
+        return Response(
+            AdminUserSerializer(user).data
+        )
+
+    def patch(self, request, pk):
+
+        user = get_object_or_404(User, pk=pk)
+
+        if user.is_superuser:
+            return Response(
+                {'detail': 'Superuser accounts cannot be modified here.'},
+                status=status.HTTP_403_FORBIDDEN
+            )
+
+        serializer = AdminUserSerializer(
+            user,
+            data=request.data,
+            partial=True
+        )
+
+        serializer.is_valid(raise_exception=True)
+
+        serializer.save()
+
+        return Response(serializer.data)
+class ToggleUserStatusView(APIView):
+
+    permission_classes = [
+        permissions.IsAuthenticated,
+        IsAdminRole
+    ]
+
+    def post(self, request, pk):
+
+        user = get_object_or_404(User, pk=pk)
+
+        if user.pk == request.user.pk:
+            return Response(
+                {
+                    'detail': 'You cannot deactivate your own account.'
+                },
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        if user.is_superuser:
+            return Response(
+                {
+                    'detail': 'Superuser accounts cannot be deactivated here.'
+                },
+                status=status.HTTP_403_FORBIDDEN
+            )
+
+        user.is_active = not user.is_active
+
+        user.save()
+
+        return Response({
+
+            'detail': (
+                'User activated successfully.'
+                if user.is_active
+                else 'User deactivated successfully.'
+            ),
+
+            'is_active': user.is_active
+
         })
 # Create your views here.

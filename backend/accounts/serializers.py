@@ -101,4 +101,28 @@ class ProfileUpdateSerializer(serializers.ModelSerializer):
             )
 
         return value  
-    
+class AdminUserSerializer(serializers.ModelSerializer):
+
+    class Meta:
+        model = User
+
+        fields = [
+            'id',
+            'username',
+            'email',
+            'phone',
+            'role',
+            'is_verified',
+            'is_active',
+        ]
+
+        read_only_fields = ['id']
+
+    def validate_role(self, value):
+
+        if value not in User.Role.values:
+            raise serializers.ValidationError(
+                "Invalid user role."
+            )
+
+        return value
