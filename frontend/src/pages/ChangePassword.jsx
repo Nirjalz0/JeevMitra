@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { changePassword, parseError } from '../api.js';
-import './ChangePassword.css';
+import '../styles/ChangePassword.css';
 
 export default function ChangePassword() {
 

@@ -1,0 +1,52 @@
+.case-timeline {
+  position: relative;
+  padding-left: 25px;
+  border-left: 3px solid #d5eadc;
+  margin-left: 10px;
+}
+
+.timeline-item {
+  position: relative;
+  padding: 0 0 30px 20px;
+}
+
+.timeline-marker {
+  position: absolute;
+  left: -34px;
+  top: 5px;
+  width: 16px;
+  height: 16px;
+  background: #218653;
+  border-radius: 50%;
+  border: 3px solid white;
+}
+
+.timeline-content {
+  background: #f4f9f5;
+  padding: 18px;
+  border-radius: 10px;
+}
+
+.timeline-content h3 {
+  color: #218653;
+  text-transform: capitalize;
+  margin-top: 0;
+}
+
+.timeline-content p {
+  color: #555;
+}
+
+.timeline-content span,
+.timeline-content small {
+  display: block;
+  margin-top: 8px;
+  color: #777;
+}
+
+.timeline-empty {
+  padding: 20px;
+  background: #f4f9f5;
+  border-radius: 10px;
+  color: #777;
+}

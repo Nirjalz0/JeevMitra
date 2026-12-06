@@ -26,33 +26,33 @@ export default function AdminDashboard() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  async function fetchDashboard() {
+async function fetchDashboard() {
+  try {
+    setLoading(true);
+    setError('');
 
-    try {
-
-      setLoading(true);
-      setError('');
     const result = await getAdminDashboard();
 
-if (!result || typeof result !== 'object') {
-  throw new Error('Invalid dashboard response from server.');
-}
-
-setData({
-  stats: result.stats || {},
-  users: Array.isArray(result.users) ? result.users : [],
-});
-
-    } catch (err) {
-
-      setError(parseError(err).general);
-
-    } finally {
-
-      setLoading(false);
-
+    if (
+      !result ||
+      !result.stats ||
+      !Array.isArray(result.users)
+    ) {
+      throw new Error('Invalid dashboard response from server.');
     }
+
+    setData(result);
+
+  } catch (err) {
+    setError(
+      parseError(err).general ||
+      err.message ||
+      'Unable to load dashboard.'
+    );
+  } finally {
+    setLoading(false);
   }
+}
 
   useEffect(() => {
 

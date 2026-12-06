@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import './Login.css';
+import '../styles/Login.css';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { parseError } from '../api.js';
 import { useAuth } from '../AuthContext.jsx';
@@ -76,13 +76,15 @@ async function handleSubmit(event) {
     }
 
     // Redirect according to user role
-    if (loggedInUser.role === 'admin') {
-      navigate('/admin', { replace: true });
-    } else {
-      navigate(redirectTo.startsWith('/admin') ? '/dashboard' : redirectTo, {
-        replace: true
-      });
-    }
+   if (loggedInUser.role === 'admin') {
+  navigate('/admin', { replace: true });
+
+} else if (loggedInUser.role === 'rescuer') {
+  navigate('/rescuer', { replace: true });
+
+} else {
+  navigate('/dashboard', { replace: true });
+}
 
   } 
   catch (err) {

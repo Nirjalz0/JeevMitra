@@ -11,12 +11,29 @@ import Profile from './pages/Profile.jsx';
 import ChangePassword from './pages/ChangePassword.jsx';
 import ForgotPassword from './pages/ForgotPassword.jsx';
 import ResetPassword from './pages/ResetPassword.jsx';
-
+import RescuerDashboard from './pages/RescuerDashboard.jsx';
+import CaseDetails from './pages/CaseDetails.jsx';
 export default function App() {
   return (
     <Routes>
 
       {/* Public Routes */}
+      <Route
+  path="/cases/:id"
+  element={
+    <ProtectedRoute>
+      <CaseDetails />
+    </ProtectedRoute>
+  }
+/>
+      <Route
+  path="/rescuer"
+  element={
+    <ProtectedRoute roles={['rescuer']}>
+      <RescuerDashboard />
+    </ProtectedRoute>
+  }
+/>
 
       <Route path="/login" element={<Login />} />
 

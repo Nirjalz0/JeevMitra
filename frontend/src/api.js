@@ -1,6 +1,7 @@
 
-const API_URL =
-  (import.meta.env && import.meta.env.VITE_API_URL) || 'http://127.0.0.1:8000';
+ const API_URL =
+  (import.meta.env && import.meta.env.VITE_API_URL) ||
+  'http://127.0.0.1:8000/api';
 
 const ACCESS_KEY = 'jm_access';
 const REFRESH_KEY = 'jm_refresh';
@@ -220,13 +221,10 @@ export const confirmPasswordReset = (payload) =>
 
  // Admin Dashboard
 
-// Admin Dashboard
-// Admin Dashboard
 export const getAdminDashboard = () =>
-  request('/api/admin/dashboard/', {
+  request('/admin/dashboard/', {
     auth: true,
   });
-
 
 // View individual user
 
@@ -253,3 +251,30 @@ export const toggleAdminUserStatus = (id) =>
     method: 'POST',
     auth: true,
   }); 
+
+// Get all rescue cases
+export const getCases = () =>
+  request('/api/cases/', {
+    auth: true,
+  });
+
+// Accept a rescue case
+export const acceptCase = (id) =>
+  request(`/api/cases/${id}/accept/`, {
+    method: 'POST',
+    auth: true,
+  });
+
+// Update rescue status
+export const updateCaseStatus = (id, status) =>
+  request(`/api/cases/${id}/update_status/`, {
+    method: 'PATCH',
+    body: { status },
+    auth: true,
+  });
+
+// Get individual case
+export const getCaseDetails = (id) =>
+  request(`/api/cases/${id}/`, {
+    auth: true,
+  });
