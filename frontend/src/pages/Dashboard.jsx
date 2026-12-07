@@ -49,7 +49,13 @@ export default function Dashboard() {
             Some features stay locked until you are approved.
           </div>
         )}
+{/* Rescuer Dashboard */}
 
+{user.role === 'rescuer' && user.is_verified && (
+  <Link to="/rescuer" className="action-button">
+    🐾 Open Rescuer Dashboard
+  </Link>
+)}
         {/* Profile and Password Options */}
         <div className="dashboard-actions">
 

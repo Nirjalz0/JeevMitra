@@ -254,7 +254,7 @@ export const toggleAdminUserStatus = (id) =>
 
 // Get all rescue cases
 export const getCases = () =>
-  request('/api/cases/', {
+  request('/cases/', {
     auth: true,
   });
 
@@ -276,5 +276,10 @@ export const updateCaseStatus = (id, status) =>
 // Get individual case
 export const getCaseDetails = (id) =>
   request(`/api/cases/${id}/`, {
+    auth: true,
+  });
+export const verifyUser = (id) =>
+  request(`/users/${id}/verify/`, {
+    method: 'POST',
     auth: true,
   });
