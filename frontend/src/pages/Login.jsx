@@ -1,10 +1,18 @@
 import { useState } from 'react';
 import '../styles/Login.css';
-import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
+
+import {
+  Link,
+  Navigate,
+  useLocation,
+  useNavigate
+} from 'react-router-dom';
+
 import { parseError } from '../api.js';
 import { useAuth } from '../AuthContext.jsx';
 
 export default function Login() {
+
   const { user, login } = useAuth();
 
   const navigate = useNavigate();
@@ -18,33 +26,28 @@ export default function Login() {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
 
-  // Success message from registration page
   const notice = location.state?.notice;
 
-  // Redirect user to the previous page or dashboard
-  const requestedPath = location.state?.from?.pathname;
-
-  const redirectTo =
-    requestedPath &&
-    requestedPath !== '/login' &&
-    requestedPath !== '/register'
-      ? requestedPath
-      : '/dashboard';
-
-  // If already logged in, redirect to dashboard
   if (user) {
-  return (
-    <Navigate
-      to={user.role === 'admin' ? '/admin' : '/dashboard'}
-      replace
-    />
-  );
-}
-  // Handle input changes
+    const routes = {
+      admin: '/admin',
+      public: '/dashboard',
+      rescuer: '/rescuer',
+      shelter: '/shelter',
+    };
+
+    return (
+      <Navigate
+        to={routes[user.role] || '/dashboard'}
+        replace
+      />
+    );
+  }
+
   function handleChange(event) {
     const { name, value } = event.target;
 
-    setForm((prev) => ({
+    setForm(prev => ({
       ...prev,
       [name]: value,
     }));
@@ -52,61 +55,50 @@ export default function Login() {
     setError('');
   }
 
-  // Handle login submission
-async function handleSubmit(event) {
-  event.preventDefault();
+  async function handleSubmit(event) {
+    event.preventDefault();
 
-  setError('');
+    setError('');
 
-  if (!form.username.trim() || !form.password) {
-    setError('Please enter your username and password.');
-    return;
-  }
-
-  setBusy(true);
-
-  try {
-    const loggedInUser = await login(
-      form.username.trim(),
-      form.password
-    );
-
-    if (!loggedInUser || !loggedInUser.role) {
-      throw new Error('User information was not returned.');
+    if (!form.username.trim() || !form.password) {
+      setError('Please enter your username and password.');
+      return;
     }
 
-    // Redirect according to user role
-   if (loggedInUser.role === 'admin') {
-  navigate('/admin', { replace: true });
+    setBusy(true);
 
-} else if (loggedInUser.role === 'rescuer') {
-  navigate('/rescuer', { replace: true });
+    try {
 
-} else {
-  navigate('/dashboard', { replace: true });
-}
+      const loggedInUser = await login(
+        form.username.trim(),
+        form.password
+      );
 
-  } 
-  catch (err) {
+      const roleRoutes = {
+        admin: '/admin',
+        public: '/dashboard',
+        rescuer: '/rescuer',
+        shelter: '/shelter',
+      };
 
-  if (err.status === 401) {
+      navigate(
+        roleRoutes[loggedInUser.role] || '/dashboard',
+        { replace: true }
+      );
 
-    setError('Invalid username or password.');
+    } catch (err) {
 
-  } else {
+      setError(
+        err.status === 401
+          ? 'Invalid username or password.'
+          : parseError(err).general || 'Login failed.'
+      );
 
-    setError(
-      parseError(err).general ||
-      'Login failed. Please try again.'
-    );
-
+    } finally {
+      setBusy(false);
+    }
   }
 
-}
-   finally {
-    setBusy(false);
-  }
-}
   return (
     <main className="page">
 
@@ -118,14 +110,12 @@ async function handleSubmit(event) {
           Welcome back! Log in to your account.
         </p>
 
-        {/* Registration success message */}
         {notice && (
           <div className="alert alert-success">
             {notice}
           </div>
         )}
 
-        {/* Login error message */}
         {error && (
           <div className="alert alert-error">
             {error}
@@ -134,7 +124,6 @@ async function handleSubmit(event) {
 
         <form onSubmit={handleSubmit} noValidate>
 
-          {/* Username */}
           <label htmlFor="username">
             Username
           </label>
@@ -144,13 +133,11 @@ async function handleSubmit(event) {
             name="username"
             type="text"
             placeholder="Enter your username"
-            autoComplete="username"
             value={form.username}
             onChange={handleChange}
             disabled={busy}
           />
 
-          {/* Password */}
           <label htmlFor="password">
             Password
           </label>
@@ -160,40 +147,32 @@ async function handleSubmit(event) {
             name="password"
             type="password"
             placeholder="Enter your password"
-            autoComplete="current-password"
             value={form.password}
             onChange={handleChange}
             disabled={busy}
           />
 
-          {/* Login Button */}
-          <button
-            type="submit"
-            disabled={busy}
-          >
+          <button type="submit" disabled={busy}>
             {busy ? 'Logging in...' : 'Log in'}
           </button>
 
         </form>
 
-       {/* Forgot Password */}
-<p className="forgot-password">
-  <Link to="/forgot-password">
-    Forgot Password?
-  </Link>
-</p>
+        <p className="forgot-password">
+          <Link to="/forgot-password">
+            Forgot Password?
+          </Link>
+        </p>
 
-{/* Registration link */}
-<p className="switch-text">
-  Don't have an account?{' '}
-  <Link to="/register">
-    Create an account
-  </Link>
-</p>
+        <p className="switch-text">
+          Don't have an account?{' '}
+          <Link to="/register">
+            Create an account
+          </Link>
+        </p>
 
       </section>
 
     </main>
   );
-  
 }

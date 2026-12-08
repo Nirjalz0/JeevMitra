@@ -447,3 +447,34 @@
   }
 
 }
+.rescuer-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.rescuer-logout-btn {
+  background: #dc3545;
+  color: white;
+  border: none;
+  padding: 13px 25px;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.rescuer-logout-btn:hover {
+  background: #b02a37;
+  transform: translateY(-2px);
+}
+
+.refresh-btn {
+  background: #18794e;
+  color: white;
+  border: none;
+  padding: 13px 25px;
+  border-radius: 8px;
+  cursor: pointer;
+}

@@ -8,6 +8,7 @@ import {
 } from '../api.js';
 
 import { useAuth } from '../AuthContext.jsx';
+import { useNavigate } from 'react-router-dom';
 
 import { Link } from 'react-router-dom';
 
@@ -15,8 +16,13 @@ import '../styles/RescuerDashboard.css';
 
 
 export default function RescuerDashboard() {
+const { user, logout } = useAuth();
+const navigate = useNavigate();
 
-  const { user } = useAuth();
+async function handleLogout() {
+  await logout();
+  navigate('/login', { replace: true });
+}
 
   const [cases, setCases] = useState([]);
 
@@ -235,34 +241,26 @@ export default function RescuerDashboard() {
     <main className="rescuer-dashboard">
 
       {/* HEADER */}
+<header className="rescuer-header">
 
-      <header className="rescuer-header">
+  <div>
+    <h1>🐾 Rescuer Dashboard</h1>
+    <p>Welcome back, {user.username}</p>
+  </div>
 
-        <div className="rescuer-brand">
+  <div className="rescuer-header-actions">
 
-          <span className="rescuer-logo">🐾</span>
+    <button onClick={loadCases} className="refresh-btn">
+      🔄 Refresh
+    </button>
 
-          <div>
+    <button onClick={handleLogout} className="rescuer-logout-btn">
+      🚪 Logout
+    </button>
 
-            <h1>Rescuer Dashboard</h1>
+  </div>
 
-            <p>
-              Welcome back, {user.username}!
-            </p>
-
-          </div>
-
-        </div>
-
-        <button
-          className="refresh-btn"
-          onClick={loadCases}
-          disabled={loading}
-        >
-          ↻ Refresh
-        </button>
-
-      </header>
+</header>
 
 
       {/* ERROR */}

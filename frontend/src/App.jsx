@@ -13,11 +13,24 @@ import ForgotPassword from './pages/ForgotPassword.jsx';
 import ResetPassword from './pages/ResetPassword.jsx';
 import RescuerDashboard from './pages/RescuerDashboard.jsx';
 import CaseDetails from './pages/CaseDetails.jsx';
+import PublicDashboard from './pages/PublicDashboard.jsx';
 export default function App() {
   return (
     <Routes>
 
       {/* Public Routes */}
+      {/* Public User Dashboard */}
+
+<Route
+  path="/dashboard"
+  element={
+    <ProtectedRoute roles={['public']}>
+      <PublicDashboard />
+    </ProtectedRoute>
+  }
+/>
+
+
       <Route
   path="/cases/:id"
   element={
